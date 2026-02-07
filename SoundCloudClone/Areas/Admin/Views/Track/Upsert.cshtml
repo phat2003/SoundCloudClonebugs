@@ -1,0 +1,111 @@
+﻿@model SoundCloudClone.Models.ViewModel.TrackVM
+
+@{
+    // Kiểm tra xem đây là hành động Tạo mới hay Cập nhật để đặt tiêu đề phù hợp
+    var title = "Tạo Bài Hát Mới";
+    if (Model.track.Id != 0)
+    {
+        title = "Cập Nhật Bài Hát";
+    }
+}
+
+<form method="post" enctype="multipart/form-data">
+    <div class="border p-3 mt-4">
+        <div class="row pb-2">
+            <h2 class="text-primary">@title</h2>
+            <hr />
+        </div>
+
+        @* Hiển thị tổng hợp lỗi nếu có *@
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        @* Input ẩn để giữ ID của bài hát khi cập nhật *@
+        <input asp-for="track.Id" hidden />
+
+        <div class="mb-3 row">
+            <label asp-for="track.Title" class="form-label col-sm-2">Tên bài hát</label>
+            <div class="col-sm-10">
+                <input asp-for="track.Title" class="form-control" />
+                <span asp-validation-for="track.Title" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <label asp-for="track.ArtistName" class="form-label col-sm-2">Tên nghệ sĩ</label>
+            <div class="col-sm-10">
+                <input asp-for="track.ArtistName" class="form-control" />
+                <span asp-validation-for="track.ArtistName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <label asp-for="track.Description" class="form-label col-sm-2">Mô tả</label>
+            <div class="col-sm-10">
+                <textarea asp-for="track.Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="track.Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        @* Lưu ý: Đối với FileUrl và CoverArtUrl, trong thực tế bạn sẽ cần dùng input type="file"
+        để upload. Ở đây tôi để input text tạm thời để khớp với Model hiện tại.
+        Nếu bạn muốn làm tính năng upload file ngay, hãy cho tôi biết nhé!
+        *@
+        <div class="mb-3 row">
+            <label asp-for="track.FileUrl" class="form-label col-sm-2">URL File nhạc</label>
+            <div class="col-sm-10">
+                <input type="file" name="fileurl" id="fileUrl" accept="audio/*" asp-for="track.FileUrl" class="form-control" />
+                <span asp-validation-for="track.FileUrl" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <label asp-for="track.CoverArtUrl" class="form-label col-sm-2">URL Ảnh bìa</label>
+            <div class="col-sm-10">
+                <input type="file" name="imageurl" id="coverartUrl" asp-for="track.CoverArtUrl" accept="image/*" class="form-control" />
+                <span asp-validation-for="track.CoverArtUrl" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6 col-md-3">
+                @if (Model.track.Id == 0)
+                {
+                    <button type="submit" onclick="return ValidateInput()" class="btn btn-primary form-control">Tạo mới</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-primary form-control">Cập nhật</button>
+                }
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="Track" asp-action="Index" class="btn btn-outline-secondary form-control">
+                    Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts
+{
+    @* <partial name="_ValidationScriptsPartial" /> *@
+
+    <script>
+        function ValidateInput()//script này để valid xem trường upload ảnh đã được upload hay chưa? nếu chưa thì báo lỗi
+        {
+            if (document.getElementById("fileUrl").value == "") {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Something went wrong!",
+                    footer: '<a href="#">Please upload images</a>'
+                })
+                return false;
+
+            }
+            return true;
+        }
+    </script>
+    
+
+}
